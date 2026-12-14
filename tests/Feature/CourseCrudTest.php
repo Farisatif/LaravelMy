@@ -92,7 +92,10 @@ class CourseCrudTest extends TestCase
     public function test_course_search_filters_list(): void
     {
         Course::create($this->validCourse());
-        Course::create($this->validCourse(['name' => 'Database Systems']));
+        Course::create($this->validCourse([
+            'name' => 'Database Systems',
+            'description' => 'Relational databases and SQL queries.',
+        ]));
 
         $this->get('/course?search=Laravel')
             ->assertOk()
