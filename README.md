@@ -1,3 +1,29 @@
+# LaravelMy — Courses & Students CRUD
+
+## التشغيل (أول مرة)
+
+المستودع لا يحتوي ملف `.env` ولا مفتاح التطبيق ولا قاعدة البيانات — تشغيل المشروع قبل إنشائها يعطي **500 Server Error**. أمر واحد يجهّز كل شيء (نسخ `.env`، توليد المفتاح، إنشاء قاعدة SQLite، الترحيلات، ربط التخزين):
+
+```bash
+composer setup
+php artisan serve
+```
+
+ثم افتح <http://localhost:8000/course> و<http://localhost:8000/student>.
+
+يدويًا بدلًا من ذلك:
+
+```bash
+composer install
+copy .env.example .env        # Windows — أو cp في Linux/macOS
+php artisan key:generate
+php artisan migrate
+php artisan storage:link
+php artisan serve
+```
+
+---
+
 <p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
 
 <p align="center">
