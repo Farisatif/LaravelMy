@@ -4,7 +4,7 @@
 
     <div class="card">
         <h2>Student Page</h2>
-        <p>Students Information</p>
+        <p class="subtitle">Students Information</p>
 
         @if (session('success'))
             <p class="success">{{ session('success') }}</p>
@@ -14,8 +14,10 @@
 
         <form method="POST" action="/student">
             @csrf
+            <div class="form-grid">
             @include('pages.partials.student-form')
-            <button type="submit">Add Student</button>
+            </div>
+            <div class="form-actions"><button type="submit">Add Student</button></div>
         </form>
     </div>
 
@@ -45,11 +47,11 @@
             <tbody>
                 @forelse ($students as $student)
                     <tr>
-                        <td>{{ $student->id }}</td>
-                        <td>{{ $student->full_name }}</td>
-                        <td>{{ $student->email }}</td>
-                        <td>{{ $student->age }}</td>
-                        <td>{{ $student->phone }}</td>
+                        <td data-label="ID">{{ $student->id }}</td>
+                        <td data-label="Full Name">{{ $student->full_name }}</td>
+                        <td data-label="Email">{{ $student->email }}</td>
+                        <td data-label="Age">{{ $student->age }}</td>
+                        <td data-label="Phone">{{ $student->phone }}</td>
                         <td class="actions">
                             <a class="btn btn-small" href="/student/{{ $student->id }}">View</a>
                             <a class="btn btn-small btn-secondary" href="/student/{{ $student->id }}/edit">Edit</a>
@@ -62,7 +64,7 @@
                         </td>
                     </tr>
                 @empty
-                    <tr>
+                    <tr class="empty-row">
                         <td colspan="6">No students found.</td>
                     </tr>
                 @endforelse

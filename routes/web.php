@@ -18,6 +18,7 @@ Route::delete('/student/{student}', [StudentController::class, 'destroy']);
 // Courses CRUD
 Route::get('/course', [CourseController::class, 'showCourses']);
 Route::post('/course', [CourseController::class, 'store']);
+Route::get('/course/{course}/image', [CourseController::class, 'image'])->name('course.image');
 Route::get('/course/{course}', [CourseController::class, 'show']);
 Route::get('/course/{course}/edit', [CourseController::class, 'edit']);
 Route::put('/course/{course}', [CourseController::class, 'update']);

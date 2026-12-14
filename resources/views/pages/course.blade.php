@@ -4,7 +4,7 @@
 
     <div class="card">
         <h2>Course Page</h2>
-        <p>Courses Information</p>
+        <p class="subtitle">Courses Information</p>
 
         @if (session('success'))
             <p class="success">{{ session('success') }}</p>
@@ -14,8 +14,10 @@
 
         <form method="POST" action="/course" enctype="multipart/form-data">
             @csrf
+            <div class="form-grid">
             @include('pages.partials.course-form')
-            <button type="submit">Add Course</button>
+            </div>
+            <div class="form-actions"><button type="submit">Add Course</button></div>
         </form>
     </div>
 
@@ -47,13 +49,13 @@
             <tbody>
                 @forelse ($courses as $c)
                     <tr>
-                        <td>{{ $c->id }}</td>
-                        <td><img class="course-img" src="{{ $c->image_url }}" alt="{{ $c->name }}"></td>
-                        <td>{{ $c->name }}</td>
-                        <td>{{ $c->description }}</td>
-                        <td>{{ $c->capacity }}</td>
-                        <td>{{ $c->startDate->format('Y-m-d') }}</td>
-                        <td>{{ $c->endDate->format('Y-m-d') }}</td>
+                        <td data-label="ID">{{ $c->id }}</td>
+                        <td data-label="Image"><img class="course-img" src="{{ $c->image_url }}" alt="{{ $c->name }}"></td>
+                        <td data-label="Name">{{ $c->name }}</td>
+                        <td data-label="Description">{{ $c->description }}</td>
+                        <td data-label="Capacity">{{ $c->capacity }}</td>
+                        <td data-label="Start Date">{{ $c->startDate->format('Y-m-d') }}</td>
+                        <td data-label="End Date">{{ $c->endDate->format('Y-m-d') }}</td>
                         <td class="actions">
                             <a class="btn btn-small" href="/course/{{ $c->id }}">View</a>
                             <a class="btn btn-small btn-secondary" href="/course/{{ $c->id }}/edit">Edit</a>
@@ -66,7 +68,7 @@
                         </td>
                     </tr>
                 @empty
-                    <tr>
+                    <tr class="empty-row">
                         <td colspan="8">No courses found.</td>
                     </tr>
                 @endforelse

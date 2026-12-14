@@ -26,6 +26,7 @@ class CourseController extends Controller
 
     public function store(Request $request)
     {
+        $this->rejectBrokenUpload($request);
         $validated = $this->validateCourse($request);
 
         if ($request->hasFile('image')) {
@@ -49,6 +50,7 @@ class CourseController extends Controller
 
     public function update(Request $request, Course $course)
     {
+        $this->rejectBrokenUpload($request);
         $validated = $this->validateCourse($request, $course);
 
         if ($request->hasFile('image')) {
@@ -77,13 +79,43 @@ class CourseController extends Controller
         return redirect('/course')->with('success', 'Course deleted successfully.');
     }
 
+    /**
+     * Stream the uploaded course image.
+     *
+     * Serving through the app (instead of /storage/...) means the image
+     * displays without needing the `storage:link` symlink or a correct
+     * APP_URL, which is exactly what silently broke it before.
+     */
+    public function image(Course $course)
+    {
+        abort_unless($course->image && Storage::disk('public')->exists($course->image), 404);
+
+        return Storage::disk('public')->response($course->image);
+    }
+
+    /**
+     * A file the server rejected (e.g. larger than PHP's upload limit)
+     * must fail loudly. Without this, hasFile() is false, the nullable
+     * rule passes, and the course saves silently with no image.
+     */
+    private function rejectBrokenUpload(Request $request): void
+    {
+        $file = $request->files->get('image');
+
+        if ($file && ! $file->isValid() && $file->getError() !== UPLOAD_ERR_NO_FILE) {
+            throw \Illuminate\Validation\ValidationException::withMessages([
+                'image' => 'The image could not be uploaded (it may be larger than the server allows). Please choose a smaller image.',
+            ]);
+        }
+    }
+
     private function validateCourse(Request $request, ?Course $course = null): array
     {
         return $request->validate([
             'name' => ['required', 'string', 'min:3', 'max:255',
                 Rule::unique('courses', 'name')->ignore($course?->id)],
             'description' => ['required', 'string', 'min:10', 'max:1000'],
-            'image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,gif,webp', 'max:2048'],
+            'image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,gif,webp', 'max:5120'],
             'capacity' => ['required', 'integer', 'min:1', 'max:1000'],
             'startDate' => ['required', 'date'],
             'endDate' => ['required', 'date', 'after_or_equal:startDate'],
@@ -94,7 +126,7 @@ class CourseController extends Controller
             'description.min' => 'Description must be at least 10 characters.',
             'image.image' => 'The uploaded file must be an image.',
             'image.mimes' => 'Image must be a file of type: jpg, jpeg, png, gif, webp.',
-            'image.max' => 'Image must not be larger than 2 MB.',
+            'image.max' => 'Image must not be larger than 5 MB.',
             'capacity.required' => 'Capacity is required.',
             'capacity.integer' => 'Capacity must be a whole number.',
             'capacity.min' => 'Capacity must be at least 1.',

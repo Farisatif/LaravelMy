@@ -4,7 +4,6 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Support\Facades\Storage;
 
 class Course extends Model
 {
@@ -29,7 +28,7 @@ class Course extends Model
     protected function imageUrl(): Attribute
     {
         return Attribute::get(fn () => $this->image
-            ? Storage::disk('public')->url($this->image)
+            ? url("/course/{$this->id}/image")
             : asset('images/course-placeholder.svg'));
     }
 }

@@ -8,9 +8,13 @@
         <form method="POST" action="/course/{{ $course->id }}" enctype="multipart/form-data">
             @csrf
             @method('PUT')
+            <div class="form-grid">
             @include('pages.partials.course-form')
-            <button type="submit">Update Course</button>
-            <a class="btn btn-secondary" href="/course">Cancel</a>
+            </div>
+            <div class="form-actions">
+                <button type="submit">Update Course</button>
+                <a class="btn btn-secondary" href="/course">Cancel</a>
+            </div>
         </form>
     </div>
 

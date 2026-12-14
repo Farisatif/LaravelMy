@@ -89,6 +89,45 @@ class CourseCrudTest extends TestCase
         Storage::disk('public')->assertMissing($image);
     }
 
+    public function test_uploaded_image_is_actually_displayed(): void
+    {
+        Storage::fake('public');
+
+        $this->post('/course', $this->validCourse(['image' => $this->pngFile()]))
+            ->assertRedirect('/course');
+
+        $course = Course::first();
+
+        // The image is served by the app itself: no storage:link symlink
+        // and no APP_URL dependence, so it cannot silently 404.
+        $this->get("/course/{$course->id}/image")
+            ->assertOk()
+            ->assertHeader('Content-Type', 'image/png');
+
+        // List, details and edit pages all point at that working URL.
+        $this->get('/course')->assertOk()->assertSee("/course/{$course->id}/image", false);
+        $this->get("/course/{$course->id}")->assertOk()->assertSee("/course/{$course->id}/image", false);
+        $this->get("/course/{$course->id}/edit")->assertOk()->assertSee("/course/{$course->id}/image", false);
+    }
+
+    public function test_broken_upload_fails_loudly_instead_of_saving_without_image(): void
+    {
+        Storage::fake('public');
+
+        // A file PHP rejected (over the server upload limit) used to be
+        // silently ignored: the course saved with no image and no error.
+        $broken = new UploadedFile(
+            __FILE__, 'huge.jpg', 'image/jpeg', UPLOAD_ERR_INI_SIZE, true
+        );
+
+        $this->from('/course')
+            ->post('/course', $this->validCourse(['image' => $broken]))
+            ->assertRedirect('/course')
+            ->assertSessionHasErrors('image');
+
+        $this->assertDatabaseCount('courses', 0);
+    }
+
     public function test_course_search_filters_list(): void
     {
         Course::create($this->validCourse());
